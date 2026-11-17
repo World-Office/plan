@@ -300,3 +300,26 @@ Options (pick one):
    tab-switch-widths) to the react DOM.
 3. Drop the lane and rely on the GitHub Deploy-run parity artifact +
    local master-gate (weakest — no CI-side editor verification).
+
+### Evidence (2026-11-17, post-flip conformance triage)
+
+The retirement broke BOTH census lanes, not just the CI parity job:
+
+- `server/apps/web/apps/word` was a DANGLING symlink (`-> documenteditor-wysiwyg`,
+  deleted). Repointed to `documenteditor-react/dist` (the product bundle).
+- `wo-test-harness/census/census-wo.cjs` is wysiwyg-chrome-coupled: waits for
+  `#toolbar`, enumerates `.ribbon-tab[data-tab]` / `.ribbon-page.active button`
+  / `.statusbar button` / `.page-header` / `#btn-header`. The react editor has
+  NONE of these (probe vs local built dist: all absent; only
+  `button[data-tab=file]` + `[role=menubar]` exist). menu-file capture fixed
+  for both editors (backstage overlay + react menubar) — the rest needs the
+  react census (census-react-deep.cjs / TAB_MAP recipes) wired into reconcile,
+  i.e. option 1/2 scope, NOT a selector patch.
+- `reconcile.py` `_spawn_rust` copies `apps/web/apps/documenteditor-wysiwyg`
+  → FileNotFoundError on main (ledger-gate job crash, run 44168845093).
+- interact-diff.py crashed KeyError 'ledger' (default ledger path is now the
+  L4 feature ledger; fixed by passing the census-run flat ledger).
+- wo-conformance tests: zip dev-dep missing (E0433) — fixed.
+
+Ledger-gate job green path requires the same 1/2/3 decision below — the
+graph-drift, unit-test, oracle and fidelity lanes are green again (run 44168845093).
