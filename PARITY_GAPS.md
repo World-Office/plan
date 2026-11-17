@@ -1,15 +1,11 @@
 # Word-Office Parity Gaps
 
-Generated 2026-11-07 from word-parity-contracts.json (594 entries, census-oo walk).
+Generated 2026-11-13 from word-parity-contracts.json (668 entries, census-oo walk).
 
 This report is the explicit replacement for the implicit "covered" balance: every OO control that WO does NOT fully mirror appears here with tab, control, and what exactly is missing.
 
-## Known gaps with failing contract (1)
+## Known gaps with failing contract (0)
 
-- **formatting.paragraph-line-spacing** (?/dialog) — KNOWN GAP: OO's line-spacing entry leads to a ParagraphSettings dialog (alignment/indent/spacing/widow control). WO only has a line-height select — no dialog exists. Full OO ParagraphSettings lives in the right panel, which the census walk does not capture.
-  - missing sub-feature: spacing before/after numeric (`[name=spacing-before]`)
-  - missing sub-feature: first-line indent (`[name=first-line]`)
-  - missing sub-feature: widow/orphan control (`[name=widow]`)
 
 ## Stubs (0)
 
@@ -26,6 +22,8 @@ These WO controls map to MULTIPLE OO controls (one WO button absorbs an OO dialo
 
 ## Census walk gaps (surfaces the manifest cannot see)
 
-- **Right-click context menu** — census-oo.cjs walks ribbon tabs + file menu only; OO context-menu controls (cut/copy/paste/font options at cursor) are invisible to the manifest. Extend census-oo.cjs with a contextmenu capture before contracting this surface.
-- **OO right panel** — the OO properties panel (paragraph/shape/chart advanced settings) is not part of the ribbon walk; its entry points (e.g. line-spacing options) appear as single ribbon controls.
+- **OO right panel** — the OO properties panel reference is captured (census-oo-deep.json .rightPanel: section titles + toggles) but NOT yet contracted as a WO surface; WO's right settings panel (btn-right-panel-toggle / Ctrl+Shift+P) has no section-coverage contract yet.
+- **Backstage deep walk** — census-oo-deep.json .backstage holds the OO backstage reference; WO backstage has 6+6 contract rows, per-option sub-features not contracted.
+(Context menu: covered — census-ctx.json + 115 contract rows.)
+- **Ribbon rows overflow the viewport at desktop widths** (found 2026-05-30, ledger dialog-l4; REVISED 2026-05-30 after chevron probe) — Layout/View ribbon rows are ~1960px wide; at 1280–1920 the trailing controls (`#pagecolor`, `#btn-speech`, …) sit off-screen. NOT unreachable: the CHROME1 chevron scroll (`#rib-scroll-left/right`, transform translate) brings them in — verified live (1 chevron click moves #pagecolor x1883→1001 at 1280). Residual notes: (a) OO collapses groups instead of scrolling — divergence, deliberate CHROME1 choice; (b) Playwright `page.click` cannot auto-scroll transform-based overflow — tests must use a ≥2000px viewport (ledger dialog-l4 uses 2300) or click chevrons explicitly.
 
