@@ -283,3 +283,20 @@ roundtrip.cjs +3 probes:
 
 indent/outdent rows moved L2→L3 via roundtrip durability (build.py
 max(level,3) dedup explains L2 87→85).
+
+## CI parity lane retarget (open, 2026-11-17)
+
+`server/.github/workflows/ci.yml` job `parity-contracts` fails since the
+wysiwyg retirement: `tests/parity/_boot.cjs` `defaultUiDir()` symlinks
+`apps/web/apps/documenteditor-wysiwyg` — deleted from main (legacy/
+wysiwyg-python-editor branch). CI has never been green post-react-flip.
+
+Options (pick one):
+1. Replace the job with the harness react-e2e suite (census/react-e2e/
+   master-gate.sh) — needs rig boot in CI + wasm-pack step; strongest
+   (it is the gate that actually passed for port-100%).
+2. Build documenteditor-react in CI, point EDITOR_UI_DIR at its dist,
+   port the L4 surface tests (menu-hit, file-menu, first-open,
+   tab-switch-widths) to the react DOM.
+3. Drop the lane and rely on the GitHub Deploy-run parity artifact +
+   local master-gate (weakest — no CI-side editor verification).
